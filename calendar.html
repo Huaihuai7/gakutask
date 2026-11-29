@@ -12,16 +12,24 @@
  
 <!-- ▼ カレンダー本体 -->
 <div class="cal-card">
-<div class="cal-head">
-<button id="prevBtn" aria-label="前の月">‹</button>
-<b id="calTitle"></b>
-<button id="nextBtn" aria-label="次の月">›</button>
+<!-- ★追加：月・週の切り替え -->
+<div class="cal-view">
+<button id="monthViewBtn" class="btn-sub">月</button>
+<button id="weekViewBtn" class="btn-sub">週</button>
 </div>
  
-<div class="cal-week">
+<div class="cal-head">
+<button id="prevBtn" aria-label="前へ">‹</button>
+<b id="calTitle"></b>
+<button id="nextBtn" aria-label="次へ">›</button>
+</div>
+ 
+<div id="weekHead" class="cal-week">
 <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
 </div>
 <div id="calGrid" class="cal-grid"></div>
+<!-- ★追加：週表示の場所 -->
+<ul id="weekList" style="display:none"></ul>
  
 <button id="todayBtn" class="today-btn">今日に戻る</button>
 </div>
@@ -43,7 +51,7 @@
 <button id="evAddBtn">追加</button>
 </div>
 <p id="evMsg" class="set-msg" role="status"></p>
-
+ 
 <nav class="tabbar">
 <a href="index.html" class="tab">
 <svg viewBox="0 0 24 24" aria-hidden="true">

@@ -122,7 +122,7 @@ text: t.text + "（" + (t.cat || "その他") + "）"
 // 予定も、同じ形にそろえる（頭に【種類】を付ける）
 const eventItems = calEvents
 .filter(function (e) {
-return e.date > key;
+return e.date >= key;
 })
 .map(function (e) {
 return {

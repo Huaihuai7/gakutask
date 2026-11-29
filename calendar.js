@@ -6,7 +6,7 @@ const dayList = document.getElementById("dayList");
 const prevBtn = document.getElementById("prevBtn");
 const nextBtn = document.getElementById("nextBtn");
 const todayBtn = document.getElementById("todayBtn");
-// ★追加：予定まわりの部品
+// 予定まわりの部品
 const evDayTitle = document.getElementById("evDayTitle");
 const evDayList = document.getElementById("evDayList");
 const evTitle = document.getElementById("evTitle");
@@ -14,8 +14,13 @@ const evKind = document.getElementById("evKind");
 const evDate = document.getElementById("evDate");
 const evAddBtn = document.getElementById("evAddBtn");
 const evMsg = document.getElementById("evMsg");
+// ★週表示の部品
+const weekList = document.getElementById("weekList");
+const weekHead = document.getElementById("weekHead");
+const monthViewBtn = document.getElementById("monthViewBtn");
+const weekViewBtn = document.getElementById("weekViewBtn");
  
-// ★追加：予定の種類の選択肢を、EVENT_KINDS から作る
+// 予定の種類の選択肢を、EVENT_KINDS から作る
 EVENT_KINDS.forEach(function (name) {
 const opt = document.createElement("option");
 opt.value = name;
@@ -30,12 +35,110 @@ String(d.getMonth() + 1).padStart(2, "0") + "-" +
 String(d.getDate()).padStart(2, "0");
 }
  
+// ★「2026-11-18」の文字を、Date に戻す
+function parseKey(key) {
+const p = key.split("-");
+return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+ 
 const today = ymd(new Date());
 let selected = today; // 選んでいる日
 let current = new Date(new Date().getFullYear(), new Date().getMonth(), 1); // 表示中の月の1日
+let viewMode = "month"; // ★いまの表示（"month" か "week"）
+ 
+// ★「月」「週」ボタンの色を、いまの表示に合わせる
+function paintViewButtons() {
+function paint(btn, active) {
+btn.style.background = active ? "#2563eb" : "";
+btn.style.color = active ? "#fff" : "";
+}
+paint(monthViewBtn, viewMode === "month");
+paint(weekViewBtn, viewMode === "week");
+}
+ 
+// ★週表示：選んでいる日の週（日曜〜土曜）を、1日ずつ並べる
+function renderWeek() {
+calGrid.style.display = "none";
+weekHead.style.display = "none";
+weekList.style.display = "";
+ 
+const base = parseKey(selected);
+const start = new Date(base.getFullYear(), base.getMonth(), base.getDate() - base.getDay());
+const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+calTitle.textContent =
+start.getFullYear() + "年" + (start.getMonth() + 1) + "月" + start.getDate() + "日 〜 " +
+(end.getMonth() + 1) + "月" + end.getDate() + "日";
+ 
+weekList.innerHTML = "";
+const names = ["日", "月", "火", "水", "木", "金", "土"];
+ 
+for (let i = 0; i < 7; i++) {
+const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+const key = ymd(day);
+ 
+const li = document.createElement("li");
+li.style.cursor = "pointer";
+if (key === selected) li.style.outline = "2px solid #2563eb";
+ 
+const info = document.createElement("div");
+info.className = "info";
+ 
+const head = document.createElement("span");
+head.textContent =
+(day.getMonth() + 1) + "/" + day.getDate() + "（" + names[i] + "）" +
+(key === today ? "　今日" : "");
+info.appendChild(head);
+ 
+// その日の予定とタスクを、1行ずつ集める
+const lines = [];
+calEvents
+.filter(function (e) {
+return e.date === key;
+})
+.forEach(function (ev) {
+lines.push("【" + ev.kind + "】" + ev.title);
+});
+sortedTasks()
+.filter(function (t) {
+return t.due === key;
+})
+.forEach(function (t) {
+lines.push((t.done ? "✓ " : "・") + t.text + "（" + (t.cat || "その他") + "）");
+});
+if (lines.length === 0) lines.push("予定はありません");
+ 
+lines.forEach(function (text) {
+const s = document.createElement("small");
+s.style.display = "block";
+s.textContent = text;
+info.appendChild(s);
+});
+ 
+li.appendChild(info);
+li.addEventListener("click", function () {
+selected = key;
+renderCalendar();
+renderDay();
+});
+weekList.appendChild(li);
+}
+}
  
 // ▼ カレンダーを描き直す
 function renderCalendar() {
+paintViewButtons();
+ 
+// ★週表示のときは、週の描き方に切り替える
+if (viewMode === "week") {
+renderWeek();
+return;
+}
+ 
+// 月表示：週の部品を隠して、月の部品を出す
+weekList.style.display = "none";
+calGrid.style.display = "";
+weekHead.style.display = "";
+ 
 const year = current.getFullYear();
 const month = current.getMonth();
 calTitle.textContent = year + "年" + (month + 1) + "月";
@@ -62,7 +165,7 @@ btn.textContent = d;
 const dots = document.createElement("span");
 dots.className = "dots";
  
-// ★変更：予定の点（試験は赤、それ以外は緑）
+// 予定の点（試験は赤、それ以外は緑。四角）
 const dayEvents = calEvents
 .filter(function (e) {
 return e.date === key;
@@ -100,7 +203,7 @@ calGrid.appendChild(btn);
 }
 }
  
-// ★追加：選んだ日の予定を表示する
+// ▼ 選んだ日の予定を表示する
 function renderEvents() {
 const parts = selected.split("-");
 evDayTitle.textContent = Number(parts[1]) + "月" + Number(parts[2]) + "日の予定";
@@ -141,6 +244,7 @@ calEvents = calEvents.filter(function (e) {
 return e.id !== ev.id;
 });
 saveCalEvents();
+renderCalendar(); // ★変更：点や週の表示も、描き直す
 renderEvents();
 });
  
@@ -151,7 +255,7 @@ evDayList.appendChild(li);
  
 // ▼ 選んだ日のタスクを表示する
 function renderDay() {
-renderEvents(); // ★追加：予定も一緒に描き直す
+renderEvents(); // 予定も一緒に描き直す
  
 const parts = selected.split("-");
 dayTitle.textContent = Number(parts[1]) + "月" + Number(parts[2]) + "日のタスク";
@@ -180,6 +284,7 @@ check.checked = task.done;
 check.addEventListener("change", function () {
 task.done = check.checked;
 save();
+renderCalendar(); // ★追加：週表示の ✓ も更新する
 renderDay();
 });
  
@@ -198,7 +303,7 @@ dayList.appendChild(li);
 });
 }
  
-// ★追加：「追加」が押されたとき、予定を保存する
+// 「追加」が押されたとき、予定を保存する
 evAddBtn.addEventListener("click", function () {
 const t = evTitle.value.trim();
 if (t === "") {
@@ -223,18 +328,36 @@ evMsg.textContent = "予定を追加しました。";
  
 // 追加した日に、カレンダーを移動する
 selected = evDate.value;
-const p = selected.split("-");
-current = new Date(Number(p[0]), Number(p[1]) - 1, 1);
+const p = parseKey(selected);
+current = new Date(p.getFullYear(), p.getMonth(), 1);
 renderCalendar();
 renderDay();
 });
  
-// ▼ 前の月・次の月・今日
+// ★週表示のとき、選んでいる日を n 日ずらす
+function shiftWeek(n) {
+const b = parseKey(selected);
+selected = ymd(new Date(b.getFullYear(), b.getMonth(), b.getDate() + n));
+const p = parseKey(selected);
+current = new Date(p.getFullYear(), p.getMonth(), 1);
+renderCalendar();
+renderDay();
+}
+ 
+// ▼ 前へ・次へ・今日（★週表示のときは、1週間ずつ動く）
 prevBtn.addEventListener("click", function () {
+if (viewMode === "week") {
+shiftWeek(-7);
+return;
+}
 current = new Date(current.getFullYear(), current.getMonth() - 1, 1);
 renderCalendar();
 });
 nextBtn.addEventListener("click", function () {
+if (viewMode === "week") {
+shiftWeek(7);
+return;
+}
 current = new Date(current.getFullYear(), current.getMonth() + 1, 1);
 renderCalendar();
 });
@@ -243,6 +366,18 @@ selected = today;
 current = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 renderCalendar();
 renderDay();
+});
+ 
+// ★「月」「週」ボタン
+monthViewBtn.addEventListener("click", function () {
+viewMode = "month";
+const p = parseKey(selected);
+current = new Date(p.getFullYear(), p.getMonth(), 1); // 選んでいる日の月を出す
+renderCalendar();
+});
+weekViewBtn.addEventListener("click", function () {
+viewMode = "week";
+renderCalendar();
 });
  
 renderCalendar();

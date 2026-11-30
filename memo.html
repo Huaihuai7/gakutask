@@ -10,6 +10,14 @@
 <h1>学タスク</h1>
 <p>学び・仕事を積み重ねよう</p>
  
+<!-- ★追加：メモ／振り返りのタブ -->
+<div class="options">
+<button id="tabMemoBtn" class="btn-sub">メモ</button>
+<button id="tabReviewBtn" class="btn-sub">振り返り</button>
+</div>
+ 
+<!-- ▼ メモの画面（今までの中身を、ここに入れた） -->
+<div id="memoPane">
 <h2>学習メモ</h2>
 <div class="memo-form">
 <input id="memoTitle" placeholder="タイトル（例：Javaの配列）">
@@ -17,12 +25,34 @@
 <button id="memoAddBtn">メモを保存</button>
 </div>
  
-<!-- ★変更：検索欄と、お気に入りの絞り込みボタンを並べる -->
 <div class="filter">
 <input id="memoSearch" type="search" placeholder="メモを検索" aria-label="メモを検索">
 <button id="favFilterBtn" class="btn-sub">★お気に入りだけ</button>
+<button id="trashBtn" class="btn-sub">ごみ箱（0）</button>
 </div>
 <div id="memoList"></div>
+</div>
+ 
+<!-- ★追加：振り返りの画面（週に1回） -->
+<div id="reviewPane" style="display:none">
+<h2>今週の振り返り</h2>
+<p id="rvWeekLabel" class="set-note"></p>
+<p id="rvAuto" class="set-note"></p>
+ 
+<div class="memo-form">
+<small>今週学んだこと</small>
+<textarea id="rvLearned" rows="3" placeholder="例：Javaの配列と、for文の使い方"></textarea>
+<small>つまずいたこと・分からなかったこと</small>
+<textarea id="rvStuck" rows="3" placeholder="例：配列の範囲外エラーの直し方"></textarea>
+<small>来週やること</small>
+<textarea id="rvNext" rows="3" placeholder="例：SQLのSELECTを復習する"></textarea>
+<button id="rvSaveBtn">今週の振り返りを保存</button>
+</div>
+<p id="rvMsg" class="set-msg" role="status"></p>
+ 
+<h2>過去の振り返り</h2>
+<div id="rvList"></div>
+</div>
  
 <nav class="tabbar">
 <a href="index.html" class="tab">
@@ -71,5 +101,6 @@
  
 <script src="common.js"></script>
 <script src="memo.js"></script>
+<script src="review.js"></script>
 </body>
 </html>
